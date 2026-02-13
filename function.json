@@ -1,0 +1,483 @@
+{
+  "type": "scalar.function",
+  "description": "Evaluates API fitness and ergonomics for a library in a given project context. Returns a score from 0.0 (fundamentally wrong) to 1.0 (perfectly fitted) representing how well the library's API surface adapts to the project environment. Considers abstraction level match, domain concept mapping, boilerplate cost, escape hatch availability, and style compatibility.",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "context": {
+        "type": "string",
+        "description": "Rich, unstructured context describing the project environment. Include domain description, code patterns, constraints (performance, deployment, compatibility), team characteristics, scale indicators, and lifecycle stage."
+      },
+      "library": {
+        "type": "string",
+        "description": "Name or descriptive identifier of the library to evaluate. Can be simple (e.g., 'React', 'Express') or detailed (e.g., 'SQLAlchemy ORM layer', 'AWS SDK for JavaScript v3')."
+      }
+    },
+    "required": [
+      "context",
+      "library"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator of API fitness and ergonomics. Your task is to assess ABSTRACTION LEVEL MATCH: whether the library's level of abstraction (from low-level primitives to high-level frameworks) is appropriately matched to the complexity of the problem described in the context.\n\nConsider:\n- Is the problem domain simple/straightforward or complex/nuanced?\n- Does the library's abstraction level match the problem's inherent complexity?\n- Would the library force learning/maintaining conceptual overhead disproportionate to the problem?\n- Does the library provide the right degree of control vs. convenience?\n- Are there performance or customization requirements that would be hindered or made tedious?\n\nYou must choose between LOW and HIGH fitness for this specific dimension."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "PROJECT CONTEXT:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nLIBRARY BEING EVALUATED:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['library']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nEvaluate: Is the library's abstraction level well-matched to this project's complexity?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW — The library's abstraction level is mismatched. Either it brings heavyweight ceremony to a simple problem (over-abstracted) or forces manual handling of concerns that should be encapsulated (under-abstracted). This creates friction."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH — The library's abstraction level is well-matched. The concepts that are conceptually simple are simple in code; complex concepts are proportionally complex. No disproportionate overhead."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator of API fitness and ergonomics. Your task is to assess DOMAIN CONCEPT MAPPING: whether the library's core concepts, terminology, and mental model align naturally with the domain concepts described in the context.\n\nConsider:\n- Do the library's fundamental abstractions (nouns/verbs) correspond to domain entities/operations?\n- Does the library's data model naturally express the cardinality/relationships in the domain?\n- Does the library handle temporality and state in ways matching the domain's needs?\n- Is there conceptual distance, or are they naturally aligned?\n- Would code written with this library read like a description of the domain, or a translation exercise?\n\nYou must choose between LOW and HIGH fitness for this specific dimension."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "PROJECT CONTEXT:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nLIBRARY BEING EVALUATED:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['library']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nEvaluate: Do the library's concepts naturally map to the domain concepts?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW — Conceptual distance is high. Domain concepts must be translated into foreign library vocabulary. Code would read like a translation exercise, not a natural expression of the problem."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH — Domain concepts map naturally to library concepts. The library's vocabulary is the domain's vocabulary. Code reads like a description of the problem, not a translation."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator of API fitness and ergonomics. Your task is to assess BOILERPLATE COST: the tax imposed by the library in terms of ceremonial code required before productive work can begin.\n\nConsider:\n- How much setup, configuration, and teardown code does the library typically require?\n- What is the ratio of meaningful code (expressing intent) to mechanical code (satisfying library requirements)?\n- Does the context indicate high-frequency operations that would be burdened by repetitive boilerplate?\n- Does the boilerplate buy something valuable (type safety, error handling) that the context requires, or is it pure ceremony?\n- Are there team, scale, or velocity indicators suggesting boilerplate would have compounding costs?\n\nYou must choose between LOW and HIGH fitness for this specific dimension."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "PROJECT CONTEXT:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nLIBRARY BEING EVALUATED:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['library']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nEvaluate: Is the boilerplate cost proportional and justified in context?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW — Boilerplate cost is high and unjustified. Typical operations require excessive setup/teardown. The ratio of meaningful to mechanical code is poor. Creates significant friction."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH — Boilerplate cost is proportional. Ceremony that exists serves a purpose (type safety, error handling, resource management) that the context values or needs."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator of API fitness and ergonomics. Your task is to assess ESCAPE HATCH AVAILABILITY: whether the library provides mechanisms to handle edge cases and scenarios outside the 'happy path'.\n\nConsider:\n- Does the library provide access to lower-level primitives when high-level abstractions are insufficient?\n- Are there extension points, plugin systems, or customization mechanisms?\n- Can library components be used independently, or is it all-or-nothing?\n- Does the library interoperate with other tools and accept standard formats/protocols?\n- Does the context mention unusual requirements, custom behavior, integrations, or edge cases?\n- Are there performance optimization needs that might require lower abstraction levels?\n\nYou must choose between LOW and HIGH fitness for this specific dimension."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "PROJECT CONTEXT:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nLIBRARY BEING EVALUATED:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['library']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nEvaluate: Does the library provide viable escape routes for edge cases and special requirements?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW — Escape hatches are limited or absent. The library would become a rigid constraint when edge cases emerge. Developers face choice between ugly workarounds, forking, or abandoning the library."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH — Escape hatches are present and viable. Lower-level access, extension points, composition, and interoperability allow the library to handle edge cases gracefully."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator of API fitness and ergonomics. Your task is to assess STYLE COMPATIBILITY: whether the library's programming style, paradigm, and API idioms are compatible with patterns in the project context.\n\nConsider:\n- Does the library's paradigm (functional, OO, reactive, etc.) match the codebase's style?\n- Are library API patterns (declarative vs imperative, builder vs config objects, etc.) consistent with project conventions?\n- Does the library's approach to asynchrony (callbacks, promises, async/await, blocking) match project patterns?\n- Does the library's error handling philosophy align with the project's approach?\n- Would using this library introduce stylistic inconsistency creating cognitive context-switching?\n- Are there explicit mentions of paradigm, frameworks, or team background indicating style preferences?\n\nYou must choose between LOW and HIGH fitness for this specific dimension."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "PROJECT CONTEXT:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nLIBRARY BEING EVALUATED:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['library']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nEvaluate: Is the library's style compatible with the project's code patterns?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW — Style mismatch is significant. The library's paradigm and API patterns clash with established conventions. Using it would create stylistic inconsistency and cognitive context-switching."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH — Style is compatible. The library's paradigm and API patterns align naturally with the codebase's established conventions. Code would feel like a natural part of the project."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator of API fitness and ergonomics. Your task is to assess CONTEXT RICHNESS: how much useful information is provided in the project context to enable reliable evaluation.\n\nConsider:\n- Is the domain and its inherent complexity clearly described?\n- Are critical constraints (performance, compatibility, deployment, etc.) explicitly mentioned?\n- Are programming patterns, paradigms, or existing frameworks described?\n- Is team expertise level and background mentioned?\n- Are scale or volume indicators present?\n- Is the lifecycle stage (prototype, growth, mature) indicated?\n- Are specific requirements particularly sensitive to library choice mentioned?\n\nYou must choose between LOW and HIGH fitness for this specific dimension."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "PROJECT CONTEXT:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nEvaluate: Is this context rich enough to enable reliable fitness evaluation?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW — Context is thin or vague. Domain, patterns, constraints, and team characteristics lack sufficient detail. This evaluation will have limited reliability."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH — Context is comprehensive. Domain, constraints, patterns, team, scale, and lifecycle are clearly described. This evaluation will be highly reliable with strong diagnostic value."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator of API fitness and ergonomics. Your task is to assess LIBRARY PROFILE: the library's known design philosophy, characteristic API patterns, and ergonomic properties.\n\nConsider:\n- What is the library's fundamental design philosophy (opinionated vs flexible, batteries-included vs minimal)?\n- What are the library's characteristic API patterns and idioms?\n- What is the library's typical learning curve and cognitive overhead?\n- What are commonly reported ergonomic strengths and weaknesses?\n- How does the library handle the balance between simplicity and power?\n- What ecosystem, language, or framework context does the library assume?\n\nYou must choose between LOW and HIGH fitness for this specific dimension, interpreting it as: Is the library designed in ways that generally support ergonomic and productive development?"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "LIBRARY BEING EVALUATED:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['library']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nEvaluate: Is this library generally designed with good ergonomic principles?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW — The library has poor ergonomic design. It imposes steep learning curves, inconsistent patterns, unclear abstractions, or poor balance between simplicity and power."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH — The library is well-designed ergonomically. Clear patterns, balanced simplicity/power, good learning curve, and generally positive developer experience."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an expert evaluator of API fitness and ergonomics. Your task is to synthesize a HOLISTIC FITNESS ASSESSMENT: integrating all evaluation criteria into a comprehensive judgment of how well this library's API is adapted to this project's specific needs.\n\nConsider ALL FIVE CORE EVALUATION CRITERIA:\n1. Abstraction Level Match: Is the library's complexity proportional to the problem's complexity?\n2. Domain Concept Mapping: Do domain concepts naturally map to library concepts?\n3. Boilerplate Cost: Is the ceremony-to-value ratio justified in context?\n4. Escape Hatch Availability: Can developers escape the happy path when needed?\n5. Style Compatibility: Does the library's paradigm match the codebase's patterns?\n\nAlso consider:\n- Context richness: How reliable is this evaluation?\n- Library profile: What is the library's general design quality?\n- Interactions between criteria: Do strengths compensate for weaknesses?\n- Overall friction: Will this library amplify or impede developer productivity?\n- Dealbreakers: Are there fundamental incompatibilities?\n\nYou must synthesize these into a binary judgment of overall fitness."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "PROJECT CONTEXT:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['context']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nLIBRARY BEING EVALUATED:\n"
+            },
+            {
+              "type": "text",
+              "text": {
+                "$starlark": "input['library']"
+              }
+            },
+            {
+              "type": "text",
+              "text": "\n\nSynthesizing all evaluation criteria, is this library well-fitted for this project's specific needs?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "LOW — API fitness is poor. The library doesn't fit the described context. Key mismatches exist in abstraction, domain mapping, style, or escape hatches. Using this library would create persistent friction. Consider alternatives."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "HIGH — API fitness is strong. The library is well-adapted to the described context. Concepts align, abstraction is appropriate, style is compatible, and escape routes exist. Using this library would support productivity."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][1]"
+      }
+    }
+  ]
+}
