@@ -1,6 +1,6 @@
 {
   "type": "scalar.function",
-  "description": "Evaluates API fitness and ergonomics for a library in a given project context. Returns a score from 0.0 (fundamentally wrong) to 1.0 (perfectly fitted) representing how well the library's API surface adapts to the project environment. Considers abstraction level match, domain concept mapping, boilerplate cost, escape hatch availability, and style compatibility.",
+  "description": "Evaluates API fitness for a library in a given project context. Returns a 0-1 score measuring how well the library's API surface adapts to the project environment.",
   "input_schema": {
     "type": "object",
     "properties": {
